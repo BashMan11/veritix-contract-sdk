@@ -48,6 +48,20 @@ export interface ApproveParams {
   expirationLedger: number;
 }
 
+/**
+ * @deprecated `BurnParams` is no longer used by `burn()`, which now accepts a
+ * plain `bigint` amount directly. Pass the amount as a `bigint` instead of
+ * wrapping it in this interface. `BurnParams` will be removed in **0.2.0**.
+ *
+ * @example
+ * ```ts
+ * // ❌ Old (no longer accepted):
+ * // await client.token.burn({ amount: 5_000_000n } as BurnParams);
+ *
+ * // ✅ New:
+ * await client.token.burn(5_000_000n);
+ * ```
+ */
 export interface BurnParams {
   amount: bigint;
 }

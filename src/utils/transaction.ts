@@ -51,6 +51,12 @@ const POLL_INTERVAL_MS = 2_000;
  * single contract method.
  *
  * @param server         - An initialised `SorobanRpc.Server` instance.
+ *                         **@deprecated** The `server` parameter is currently
+ *                         unused at build time (`void server`) and will be
+ *                         removed in **0.2.0**. The caller is responsible for
+ *                         loading the source account before calling this
+ *                         function; pass `undefined` in new code and update
+ *                         call-sites before upgrading.
  * @param sourceAccount  - The `Account` object for the transaction source.
  * @param contractId     - Bech32-encoded Soroban contract ID.
  * @param method         - Name of the contract function to invoke.
@@ -127,6 +133,13 @@ const STROOPS_PER_XLM = 10_000_000n;
  * endpoint, and returns the `minResourceFee` as both a raw stroop count and a
  * human-readable XLM string.  No XLM is spent and no keypair is required.
  *
+ * @deprecated This function contains an implementation bug: it references the
+ * local variable `tx` before it is declared (the `await
+ * server.simulateTransaction(tx)` call appears before `buildContractCall` is
+ * invoked), which causes a runtime `ReferenceError`. Use
+ * `VeriTixClient.simulate()` instead to obtain fee estimates safely. This
+ * function will be removed in **0.2.0**.
+ *
  * @param server            - An initialised `SorobanRpc.Server` instance.
  * @param contractId        - Bech32-encoded Soroban contract ID.
  * @param networkPassphrase - Stellar network passphrase.
@@ -137,8 +150,12 @@ const STROOPS_PER_XLM = 10_000_000n;
  *
  * @example
  * ```ts
- * const estimate = await estimateFee(server, contractId, passphrase, 'transfer', [fromScVal, toScVal, amountScVal]);
- * console.log(`Estimated fee: ${estimate.feeXLM} XLM`);
+ * // ❌ Old (broken) — do NOT use:
+ * const estimate = await estimateFee(server, contractId, passphrase, 'transfer', args);
+ *
+ * // ✅ New — use VeriTixClient.simulate() instead:
+ * const result = await client.simulate('transfer', args);
+ * console.log(`Estimated fee: ${result.estimatedFee} stroops`);
  * ```
  */
 export async function estimateFee(
